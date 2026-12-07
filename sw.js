@@ -1,0 +1,10 @@
+const CACHE='strength-lab-v1';
+const shell=['./','./index.html','./manifest.webmanifest','./icon.svg'];
+const sdk=['firebase-app','firebase-auth','firebase-firestore'].map(x=>'https://www.gstatic.com/firebasejs/13.4.0/'+x+'.js');
+self.addEventListener('install',event=>event.waitUntil((async()=>{const c=await caches.open(CACHE);await c.addAll(shell);await Promise.allSettled(sdk.map(x=>c.add(x)));await self.skipWaiting()})()));
+self.addEventListener('activate',event=>event.waitUntil((async()=>{for(const k of await caches.keys())if(k.startsWith('strength-lab-')&&k!==CACHE)await caches.delete(k);await self.clients.claim()})()));
+self.addEventListener('fetch',event=>{const req=event.request,u=new URL(req.url);if(req.method!=='GET')return;
+const staticSDK=u.origin==='https://www.gstatic.com'&&u.pathname.startsWith('/firebasejs/13.4.0/');
+const own=u.origin===self.location.origin&&u.pathname.startsWith(new URL(self.registration.scope).pathname);
+if(!own&&!staticSDK)return;
+event.respondWith((async()=>{const c=await caches.open(CACHE);try{const response=await fetch(req);if(response.ok)await c.put(req,response.clone());return response}catch(e){const cached=await c.match(req);if(cached)return cached;if(req.mode==='navigate'&&own){const page=await c.match('./index.html');if(page)return page}throw e}})())});
