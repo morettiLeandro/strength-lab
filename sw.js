@@ -1,4 +1,4 @@
-const CACHE='strength-lab-v3';
+const CACHE='strength-lab-v4';
 const shell=['./','./index.html','./manifest.webmanifest','./icon.svg'];
 const sdk=['firebase-app','firebase-auth','firebase-firestore'].map(x=>'https://www.gstatic.com/firebasejs/13.4.0/'+x+'.js');
 self.addEventListener('install',event=>event.waitUntil((async()=>{const c=await caches.open(CACHE);await c.addAll(shell);await Promise.allSettled(sdk.map(x=>c.add(x)));await self.skipWaiting()})()));
